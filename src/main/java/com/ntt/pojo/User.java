@@ -36,8 +36,6 @@ import lombok.experimental.FieldDefaults;
     @NamedQuery(name = "User.findByIsVerified", query = "SELECT u FROM User u WHERE u.isVerified = :isVerified"),
     @NamedQuery(name = "User.findByVerifiedAt", query = "SELECT u FROM User u WHERE u.verifiedAt = :verifiedAt"),
     @NamedQuery(name = "User.findByVerifiedBy", query = "SELECT u FROM User u WHERE u.verifiedBy = :verifiedBy"),
-    // @NamedQuery(name = "User.findByIsActive", query = "SELECT u FROM User u WHERE u.isActive = :isActive"),
-    @NamedQuery(name = "User.findByDateJoined", query = "SELECT u FROM User u WHERE u.dateJoined = :dateJoined"),
     @NamedQuery(name = "User.findByActive", query = "SELECT u FROM User u WHERE u.active = :active")
 })
 public class User extends BaseEntity implements Serializable {
@@ -59,7 +57,7 @@ public class User extends BaseEntity implements Serializable {
     @Column(name = "email")
     String email;
 
-    @Basic(optional = false)
+
     @Column(name = "password")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     String password;
@@ -89,13 +87,6 @@ public class User extends BaseEntity implements Serializable {
     @JoinColumn(name = "verified_by", referencedColumnName = "id")
     @ManyToOne
     User verifiedBy;
-
-    // @Column(name = "is_active")
-    // Boolean isActive;
-
-    @Column(name = "date_joined")
-    @Temporal(TemporalType.TIMESTAMP)
-    Date dateJoined;
 
     @OneToMany(mappedBy = "userId")
     @JsonIgnore

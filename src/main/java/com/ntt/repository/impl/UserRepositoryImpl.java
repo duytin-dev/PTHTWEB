@@ -33,9 +33,33 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public User getUserByEmail(String email) {
+        try {
+            Session session = this.factory.getObject().getCurrentSession();
+            Query q = session.createNamedQuery("User.findByEmail", User.class);
+            q.setParameter("email", email);
+            return (User) q.getSingleResult();
+        } catch (NoResultException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return getUserByUsername(username) != null;
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return getUserByEmail(email) != null;
+    }
+
+    @Override
     public User addUser(User u) {
         Session session = this.factory.getObject().getCurrentSession();
         session.persist(u);
+		// Force SQL execution here so DB constraint errors are thrown in-service/controller flow.
+		session.flush();
 
         return u;
     }

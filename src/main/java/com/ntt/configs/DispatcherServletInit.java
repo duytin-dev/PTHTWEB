@@ -1,12 +1,9 @@
 package com.ntt.configs;
 
-import jakarta.servlet.Filter;
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletRegistration;
 
 import org.springframework.web.servlet.support.AbstractAnnotationConfigDispatcherServletInitializer;
-
-import com.ntt.filters.JwtFilter;
 
 public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherServletInitializer {
 
@@ -36,8 +33,4 @@ public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherSer
                 new MultipartConfigElement(location, maxFileSize, maxRequestSize, fileSizeThreshold));
     }
 
-    @Override
-    protected Filter[] getServletFilters() {
-        return new Filter[] {new JwtFilter()};
-    }
 }

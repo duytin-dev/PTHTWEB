@@ -1,7 +1,5 @@
 package com.ntt.service.impl;
 
-import com.cloudinary.Cloudinary;
-import com.cloudinary.utils.ObjectUtils;
 import com.ntt.pojo.User;
 import com.ntt.repository.UserRepository;
 import com.ntt.service.UserService;
@@ -12,22 +10,18 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
+import java.util.Date;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.logging.Level;
 
 @Service("userDetailsService")
+@Transactional
 public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserRepository userRepo;
-
-    @Autowired
-    private Cloudinary cloudinary;
 
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
@@ -37,29 +31,30 @@ public class UserServiceImpl implements UserService {
         return this.userRepo.getUserByUsername(username);
     }
 
-//    @Override
-//    public User addUser(Map<String, String> params, MultipartFile avatar) {
-//        User u = new User();
-//        u.setFirstName(params.get("firstName"));
-//        u.setLastName(params.get("lastName"));
-//        u.setPhone(params.get("phone"));
-//        u.setEmail(params.get("email"));
-//        u.setUsername(params.get("username"));
-//        u.setPassword(passwordEncoder.encode(params.get("password")));
-//        u.setUserRole("ROLE_USER");
-//
-//        if (!avatar.isEmpty()) {
-//            try {
-//                Map res = this.cloudinary.uploader().upload(avatar.getBytes(),
-//                        ObjectUtils.asMap("resource_type", "auto"));
-//                u.setAvatar(res.get("secure_url").toString());
-//            } catch (IOException ex) {
-//                Logger.getLogger(ProductServiceImpl.class.getName()).log(Level.SEVERE, null, ex);
-//            }
-//        }
-//
-//        return this.userRepo.addUser(u);
-//    }
+    @Override
+    public User register(String username, String email, String password, String firstName, String lastName, String role) {
+        User u = new User();
+        u.setUsername(username);
+        u.setEmail(email);
+        u.setPassword(passwordEncoder.encode(password));
+        u.setFirstName(firstName);
+        u.setLastName(lastName);
+        u.setRole(role);
+        u.setIsVerified(!"INSTRUCTOR".equalsIgnoreCase(role));
+        u.setCreatedDate(new Date());
+        u.setActive(true);
+        return this.userRepo.addUser(u);
+    }
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return this.userRepo.existsByUsername(username);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return this.userRepo.existsByEmail(email);
+    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -69,7 +64,11 @@ public class UserServiceImpl implements UserService {
         }
 
         Set<GrantedAuthority> authorities = new HashSet<>();
-        authorities.add(new SimpleGrantedAuthority(user.getRole()));
+        String role = user.getRole();
+        if (role != null && !role.startsWith("ROLE_")) {
+            role = "ROLE_" + role;
+        }
+        authorities.add(new SimpleGrantedAuthority(role));
 
         return new org.springframework.security.core.userdetails.User(user.getUsername(),
                 user.getPassword(), authorities);

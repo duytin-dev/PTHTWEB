@@ -10,17 +10,19 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
 import java.util.Date;
+import java.util.Objects;
 
 public class JwtUtils {
     // SECRET nên được lưu bằng biến môi trường,
     private static final String SECRET = "12345678901234567890123456789012"; // 32 ký tự (AES key)
     private static final long EXPIRATION_MS = 86400000; // 1 ngày
 
-    public static String generateToken(String username) throws Exception {
+    public static String generateToken(String username, String role) throws Exception {
         JWSSigner signer = new MACSigner(SECRET);
 
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
                 .subject(username)
+                .claim("role", role)
                 .expirationTime(new Date(System.currentTimeMillis() + EXPIRATION_MS))
                 .issueTime(new Date())
                 .build();
@@ -35,16 +37,42 @@ public class JwtUtils {
         return signedJWT.serialize();
     }
 
-    public static String validateTokenAndGetUsername(String token) throws Exception {
+    public static String extractUsername(String token) throws Exception {
+        return parseAndValidate(token).getJWTClaimsSet().getSubject();
+    }
+
+    public static String extractRole(String token) throws Exception {
+        Object role = parseAndValidate(token).getJWTClaimsSet().getClaim("role");
+        return role == null ? null : role.toString();
+    }
+
+    public static boolean isTokenValid(String token) {
+        try {
+            parseAndValidate(token);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    private static SignedJWT parseAndValidate(String token) throws Exception {
         SignedJWT signedJWT = SignedJWT.parse(token);
         JWSVerifier verifier = new MACVerifier(SECRET);
 
-        if (signedJWT.verify(verifier)) {
-            Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
-            if (expiration.after(new Date())) {
-                return signedJWT.getJWTClaimsSet().getSubject();
-            }
+        if (!signedJWT.verify(verifier)) {
+            throw new IllegalArgumentException("Invalid JWT signature");
         }
-        return null;
+
+        Date expiration = signedJWT.getJWTClaimsSet().getExpirationTime();
+        if (expiration == null || !expiration.after(new Date())) {
+            throw new IllegalArgumentException("JWT expired");
+        }
+
+        String subject = signedJWT.getJWTClaimsSet().getSubject();
+        if (Objects.isNull(subject) || subject.isBlank()) {
+            throw new IllegalArgumentException("JWT subject is missing");
+        }
+
+        return signedJWT;
     }
 }

@@ -5,6 +5,8 @@ import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
@@ -28,4 +30,23 @@ public abstract class BaseEntity implements Serializable {
     @Column(name = "updated_date")
     @Temporal(TemporalType.TIMESTAMP)
     private Date updatedDate;
+
+	@PrePersist
+	protected void onCreate() {
+		Date now = new Date();
+		if (this.createdDate == null) {
+			this.createdDate = now;
+		}
+		if (this.updatedDate == null) {
+			this.updatedDate = now;
+		}
+		if (this.active == null) {
+			this.active = true;
+		}
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		this.updatedDate = new Date();
+	}
 }

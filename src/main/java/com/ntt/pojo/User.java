@@ -57,7 +57,6 @@ public class User extends BaseEntity implements Serializable {
     @Column(name = "email")
     String email;
 
-
     @Column(name = "password")
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     String password;

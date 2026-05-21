@@ -1,9 +1,8 @@
 package com.ntt.repository.impl;
 
-import com.ntt.pojo.User;
-import com.ntt.repository.UserRepository;
 import jakarta.persistence.NoResultException;
 import jakarta.persistence.Query;
+
 import org.hibernate.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
@@ -11,12 +10,16 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.ntt.pojo.User;
+import com.ntt.repository.UserRepository;
+
 @Repository
 @Transactional
 public class UserRepositoryImpl implements UserRepository {
 
     @Autowired
     private LocalSessionFactoryBean factory;
+
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
 
@@ -55,13 +58,27 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public User getUserById(Long id) {
+        Session session = this.factory.getObject().getCurrentSession();
+        return session.get(User.class, id);
+    }
+
+    @Override
     public User addUser(User u) {
         Session session = this.factory.getObject().getCurrentSession();
         session.persist(u);
-		// Force SQL execution here so DB constraint errors are thrown in-service/controller flow.
-		session.flush();
+        // Force SQL execution here so DB constraint errors are thrown in-service/controller flow.
+        session.flush();
 
         return u;
+    }
+
+    @Override
+    public User updateUser(User u) {
+        Session session = this.factory.getObject().getCurrentSession();
+        User merged = session.merge(u);
+        session.flush();
+        return merged;
     }
 
     @Override

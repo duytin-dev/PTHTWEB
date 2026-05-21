@@ -2,7 +2,7 @@ package com.ntt.repository;
 
 import com.ntt.pojo.User;
 
-public interface UserRepository  {
+public interface UserRepository {
     User getUserByUsername(String username);
 
     User getUserByEmail(String email);
@@ -11,7 +11,11 @@ public interface UserRepository  {
 
     boolean existsByEmail(String email);
 
+    User getUserById(Long id);
+
     User addUser(User u);
+
+    User updateUser(User u);
 
     boolean authenticate(String username, String password);
 }

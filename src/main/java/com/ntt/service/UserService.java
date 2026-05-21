@@ -1,12 +1,22 @@
 package com.ntt.service;
 
-import com.ntt.pojo.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 
+import com.ntt.pojo.User;
+
 public interface UserService extends UserDetailsService {
+
+    User getUserById(Long id);
+
     User getUserByUsername(String username);
 
-    User register(String username, String email, String password, String firstName, String lastName, String role);
+    User register(User user);
+
+    User verifyInstructor(Long instructorId, Long adminId);
+
+    void validateLoginAllowed(User user);
+
+    void requireVerifiedInstructor(User user);
 
     boolean existsByUsername(String username);
 

@@ -9,7 +9,9 @@ public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherSer
 
     @Override
     protected Class<?>[] getRootConfigClasses() {
-        return new Class[] {ThymeleafConfigs.class, HibernateConfigs.class, SpringSecurityConfigs.class};
+        return new Class[] {
+            ThymeleafConfigs.class, HibernateConfigs.class, SpringSecurityConfigs.class, CloudinaryConfigs.class
+        };
     }
 
     @Override
@@ -32,5 +34,4 @@ public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherSer
         registration.setMultipartConfig(
                 new MultipartConfigElement(location, maxFileSize, maxRequestSize, fileSizeThreshold));
     }
-
 }

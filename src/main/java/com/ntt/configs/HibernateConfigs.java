@@ -16,7 +16,7 @@ import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
 
 @Configuration
-@PropertySource("classpath:databases.properties")
+@PropertySource({"classpath:databases.properties", "classpath:application.properties"})
 public class HibernateConfigs {
 
     @Autowired

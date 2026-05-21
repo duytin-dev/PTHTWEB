@@ -27,8 +27,9 @@ public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherSer
     @Override
     protected void customizeRegistration(ServletRegistration.Dynamic registration) {
         String location = "/";
-        long maxFileSize = 5242880;
-        long maxRequestSize = 20971520;
+        // 100 MB / file (video bài học), 120 MB / request (ảnh + video + form)
+        long maxFileSize = 100L * 1024 * 1024;
+        long maxRequestSize = 120L * 1024 * 1024;
         int fileSizeThreshold = 0;
 
         registration.setMultipartConfig(

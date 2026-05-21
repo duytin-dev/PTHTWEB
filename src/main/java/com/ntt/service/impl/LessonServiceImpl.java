@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ntt.dto.request.LessonRequest;
 import com.ntt.dto.response.LessonResponse;
@@ -16,6 +17,7 @@ import com.ntt.pojo.Lesson;
 import com.ntt.pojo.User;
 import com.ntt.repository.CourseRepository;
 import com.ntt.repository.LessonRepository;
+import com.ntt.service.CloudinaryService;
 import com.ntt.service.LessonService;
 import com.ntt.service.UserService;
 
@@ -31,6 +33,9 @@ public class LessonServiceImpl implements LessonService {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
 
     @Override
     public List<LessonResponse> listByCourse(Long courseId) {
@@ -48,8 +53,9 @@ public class LessonServiceImpl implements LessonService {
             userService.requireVerifiedInstructor(instructor);
         }
 
+        requireContentOrVideo(request, null);
         Lesson lesson = new Lesson();
-        applyRequest(lesson, request, course);
+        applyRequest(lesson, request, course, false);
         if (lesson.getActive() == null) {
             lesson.setActive(true);
         }
@@ -70,7 +76,8 @@ public class LessonServiceImpl implements LessonService {
         }
 
         Lesson lesson = requireLessonInCourse(lessonId, courseId);
-        applyRequest(lesson, request, course);
+        requireContentOrVideo(request, lesson);
+        applyRequest(lesson, request, course, true);
         lesson.setUpdatedDate(new Date());
         lesson = lessonRepository.update(lesson);
         return LessonResponse.from(lesson);
@@ -115,15 +122,50 @@ public class LessonServiceImpl implements LessonService {
         }
     }
 
-    private void applyRequest(Lesson lesson, LessonRequest request, Course course) {
+    private void requireContentOrVideo(LessonRequest request, Lesson existing) {
+        boolean hasText = hasText(request.getContent());
+        boolean hasVideoFile = hasFile(request.getVideo());
+        boolean hasStoredVideo = existing != null
+                && existing.getVideo() != null
+                && !existing.getVideo().isBlank();
+        if (!hasText && !hasVideoFile && !hasStoredVideo) {
+            throw new IllegalArgumentException("Bài học cần mô tả (content) hoặc video");
+        }
+    }
+
+    private void applyRequest(Lesson lesson, LessonRequest request, Course course, boolean partialMedia) {
         lesson.setSubject(request.getSubject());
-        lesson.setContent(request.getContent());
-        lesson.setImage(request.getImage());
-        lesson.setVideo(request.getVideo());
+        if (hasText(request.getContent())) {
+            lesson.setContent(request.getContent().trim());
+        } else if (!partialMedia) {
+            lesson.setContent("");
+        }
+        if (!partialMedia || hasFile(request.getImage())) {
+            if (hasFile(request.getImage())) {
+                lesson.setImage(cloudinaryService.uploadLessonImage(request.getImage()));
+            } else if (!partialMedia) {
+                lesson.setImage(null);
+            }
+        }
+        if (!partialMedia || hasFile(request.getVideo())) {
+            if (hasFile(request.getVideo())) {
+                lesson.setVideo(cloudinaryService.uploadLessonVideo(request.getVideo()));
+            } else if (!partialMedia) {
+                lesson.setVideo(null);
+            }
+        }
         lesson.setLessonOrder(request.getLessonOrder());
         lesson.setCourseId(course);
         if (request.getActive() != null) {
             lesson.setActive(request.getActive());
         }
+    }
+
+    private static boolean hasFile(MultipartFile file) {
+        return file != null && !file.isEmpty();
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

@@ -5,11 +5,13 @@ import java.util.List;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -40,8 +42,8 @@ public class InstructorLessonController {
         return ResponseEntity.ok(ApiResponse.success("OK", lessonService.listByCourse(courseId)));
     }
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<LessonResponse>> create(
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<LessonResponse>> createJson(
             @PathVariable("courseId") Long courseId,
             @Valid @RequestBody LessonRequest request,
             @AuthenticationPrincipal UserDetails principal) {
@@ -50,11 +52,32 @@ public class InstructorLessonController {
         return ResponseEntity.ok(ApiResponse.success("Tạo bài học thành công", data));
     }
 
-    @PutMapping("/{lessonId}")
-    public ResponseEntity<ApiResponse<LessonResponse>> update(
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<LessonResponse>> createMultipart(
+            @PathVariable("courseId") Long courseId,
+            @Valid @ModelAttribute LessonRequest request,
+            @AuthenticationPrincipal UserDetails principal) {
+        User user = requireUser(principal);
+        LessonResponse data = lessonService.create(user, courseId, request, isAdmin(principal));
+        return ResponseEntity.ok(ApiResponse.success("Tạo bài học thành công", data));
+    }
+
+    @PutMapping(value = "/{lessonId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ApiResponse<LessonResponse>> updateJson(
             @PathVariable("courseId") Long courseId,
             @PathVariable("lessonId") Long lessonId,
             @Valid @RequestBody LessonRequest request,
+            @AuthenticationPrincipal UserDetails principal) {
+        User user = requireUser(principal);
+        LessonResponse data = lessonService.update(user, courseId, lessonId, request, isAdmin(principal));
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật bài học thành công", data));
+    }
+
+    @PutMapping(value = "/{lessonId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<LessonResponse>> updateMultipart(
+            @PathVariable("courseId") Long courseId,
+            @PathVariable("lessonId") Long lessonId,
+            @Valid @ModelAttribute LessonRequest request,
             @AuthenticationPrincipal UserDetails principal) {
         User user = requireUser(principal);
         LessonResponse data = lessonService.update(user, courseId, lessonId, request, isAdmin(principal));

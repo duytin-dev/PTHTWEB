@@ -37,10 +37,18 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiResponse<Void>> handleMediaType(HttpMediaTypeNotSupportedException ex) {
+        String received = ex.getContentType() != null ? ex.getContentType().toString() : "(không có Content-Type)";
+        String supported = ex.getSupportedMediaTypes().isEmpty()
+                ? "multipart/form-data hoặc application/json"
+                : ex.getSupportedMediaTypes().toString();
         return ResponseEntity.badRequest()
                 .body(
                         ApiResponse.error(
-                                "Định dạng request không hợp lệ. Dùng form-data: các field text (username, email, ...) + file 'avatar'"));
+                                "Định dạng request không hợp lệ. Nhận: "
+                                        + received
+                                        + ". API hỗ trợ: "
+                                        + supported
+                                        + ". Tạo khóa học có file: Body → form-data (subject, description, categoryId, ...), file image/video. Không tự set header Content-Type trong Postman."));
     }
 
     @ExceptionHandler(MissingServletRequestPartException.class)
@@ -51,7 +59,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiResponse<Void>> handleMaxUpload(MaxUploadSizeExceededException ex) {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                .body(ApiResponse.error("File upload vượt quá giới hạn cho phép"));
+                .body(ApiResponse.error("File upload vượt quá giới hạn (tối đa 100MB/file, 120MB/request). "
+                        + "Giảm dung lượng video hoặc upload từng file (chỉ image hoặc chỉ video)."));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

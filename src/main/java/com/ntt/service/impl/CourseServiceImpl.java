@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.ntt.dto.request.CourseRequest;
 import com.ntt.dto.response.CourseResponse;
@@ -19,6 +20,7 @@ import com.ntt.pojo.User;
 import com.ntt.repository.CategoryRepository;
 import com.ntt.repository.CourseRepository;
 import com.ntt.repository.CourseSearchCriteria;
+import com.ntt.service.CloudinaryService;
 import com.ntt.service.CourseService;
 import com.ntt.service.UserService;
 
@@ -36,6 +38,9 @@ public class CourseServiceImpl implements CourseService {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CloudinaryService cloudinaryService;
 
     @Override
     public PageResponse<CourseResponse> searchPublic(
@@ -86,7 +91,7 @@ public class CourseServiceImpl implements CourseService {
         Category category = requireCategory(request.getCategoryId());
 
         Course course = new Course();
-        applyRequest(course, request, category, instructor);
+        applyRequest(course, request, category, instructor, false);
         if (course.getActive() == null) {
             course.setActive(true);
         }
@@ -110,7 +115,7 @@ public class CourseServiceImpl implements CourseService {
         }
 
         Category category = requireCategory(request.getCategoryId());
-        applyRequest(course, request, category, course.getInstructorId());
+        applyRequest(course, request, category, course.getInstructorId(), true);
         course.setUpdatedDate(new Date());
         course = courseRepository.update(course);
         return CourseResponse.from(courseRepository.findByIdWithDetails(course.getId()));
@@ -159,11 +164,24 @@ public class CourseServiceImpl implements CourseService {
         }
     }
 
-    private void applyRequest(Course course, CourseRequest request, Category category, User instructor) {
+    private void applyRequest(
+            Course course, CourseRequest request, Category category, User instructor, boolean partialMedia) {
         course.setSubject(request.getSubject());
         course.setDescription(request.getDescription());
-        course.setImage(request.getImage());
-        course.setVideo(request.getVideo());
+        if (!partialMedia || hasFile(request.getImage())) {
+            if (hasFile(request.getImage())) {
+                course.setImage(cloudinaryService.uploadCourseImage(request.getImage()));
+            } else if (!partialMedia) {
+                course.setImage(null);
+            }
+        }
+        if (!partialMedia || hasFile(request.getVideo())) {
+            if (hasFile(request.getVideo())) {
+                course.setVideo(cloudinaryService.uploadCourseVideo(request.getVideo()));
+            } else if (!partialMedia) {
+                course.setVideo(null);
+            }
+        }
         course.setDuration(request.getDuration());
         course.setPrice(request.getPrice() != null ? request.getPrice() : BigDecimal.ZERO);
         course.setCategoryId(category);
@@ -171,5 +189,9 @@ public class CourseServiceImpl implements CourseService {
         if (request.getActive() != null) {
             course.setActive(request.getActive());
         }
+    }
+
+    private static boolean hasFile(MultipartFile file) {
+        return file != null && !file.isEmpty();
     }
 }

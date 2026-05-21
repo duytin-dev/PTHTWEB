@@ -8,6 +8,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -22,9 +24,11 @@ public class CourseRequest {
     @NotBlank(message = "Mô tả không được để trống")
     private String description;
 
-    private String image;
+    /** Ảnh bìa khóa học (form-data, part name {@code image}). */
+    private MultipartFile image;
 
-    private String video;
+    /** Video giới thiệu khóa học (form-data, part name {@code video}). */
+    private MultipartFile video;
 
     @Min(value = 1, message = "Thời lượng phải >= 1")
     private Integer duration;

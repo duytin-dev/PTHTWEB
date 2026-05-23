@@ -2,6 +2,7 @@ package com.ntt.configs;
 
 import static org.hibernate.cfg.JdbcSettings.DIALECT;
 import static org.hibernate.cfg.JdbcSettings.SHOW_SQL;
+import static org.hibernate.cfg.AvailableSettings.HBM2DDL_AUTO;
 
 import java.util.Properties;
 import javax.sql.DataSource;
@@ -14,6 +15,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
 import org.springframework.orm.hibernate5.LocalSessionFactoryBean;
+
 
 @Configuration
 @PropertySource({"classpath:databases.properties", "classpath:application.properties"})
@@ -45,6 +47,7 @@ public class HibernateConfigs {
         Properties props = new Properties();
         props.put(DIALECT, env.getProperty("hibernate.dialect"));
         props.put(SHOW_SQL, env.getProperty("hibernate.showSql"));
+        props.put(HBM2DDL_AUTO, env.getProperty("hibernate.hbm2ddl.auto"));
         return props;
     }
 

@@ -1,7 +1,5 @@
 package com.ntt.controller;
 
-import java.util.List;
-
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +15,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ntt.dto.request.LessonRequest;
 import com.ntt.dto.response.ApiResponse;
 import com.ntt.dto.response.LessonResponse;
+import com.ntt.dto.response.PageResponse;
 import com.ntt.exception.UnauthorizedException;
 import com.ntt.pojo.User;
 import com.ntt.service.LessonService;
@@ -38,8 +38,11 @@ public class InstructorLessonController {
     private UserService userService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<LessonResponse>>> list(@PathVariable("courseId") Long courseId) {
-        return ResponseEntity.ok(ApiResponse.success("OK", lessonService.listByCourse(courseId)));
+    public ResponseEntity<ApiResponse<PageResponse<LessonResponse>>> list(
+            @PathVariable("courseId") Long courseId,
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+        return ResponseEntity.ok(ApiResponse.success("OK", lessonService.listByCourse(courseId, page, size)));
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)

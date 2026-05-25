@@ -26,11 +26,33 @@ public class LessonRepositoryImpl implements LessonRepository {
 
     @Override
     public List<Lesson> findByCourseId(Long courseId) {
+        return findByCourseId(courseId, 0, Integer.MAX_VALUE, null);
+    }
+
+    @Override
+    public long countByCourseId(Long courseId, Boolean activeOnly) {
         Session session = factory.getObject().getCurrentSession();
-        return session.createQuery(
-                        "SELECT l FROM Lesson l WHERE l.courseId.id = :courseId ORDER BY l.lessonOrder ASC",
-                        Lesson.class)
+        String hql = "SELECT COUNT(l) FROM Lesson l WHERE l.courseId.id = :courseId";
+        if (Boolean.TRUE.equals(activeOnly)) {
+            hql += " AND l.active = true";
+        }
+        return session.createQuery(hql, Long.class)
                 .setParameter("courseId", courseId)
+                .getSingleResult();
+    }
+
+    @Override
+    public List<Lesson> findByCourseId(Long courseId, int page, int size, Boolean activeOnly) {
+        Session session = factory.getObject().getCurrentSession();
+        String hql = "SELECT l FROM Lesson l WHERE l.courseId.id = :courseId";
+        if (Boolean.TRUE.equals(activeOnly)) {
+            hql += " AND l.active = true";
+        }
+        hql += " ORDER BY l.lessonOrder ASC";
+        return session.createQuery(hql, Lesson.class)
+                .setParameter("courseId", courseId)
+                .setFirstResult(page * size)
+                .setMaxResults(size)
                 .getResultList();
     }
 

@@ -10,6 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.ntt.dto.request.LessonRequest;
 import com.ntt.dto.response.LessonResponse;
+import com.ntt.dto.response.PageResponse;
 import com.ntt.exception.ForbiddenException;
 import com.ntt.exception.ResourceNotFoundException;
 import com.ntt.pojo.Course;
@@ -25,6 +26,8 @@ import com.ntt.service.UserService;
 @Transactional
 public class LessonServiceImpl implements LessonService {
 
+    private static final int MAX_PAGE_SIZE = 20;
+
     @Autowired
     private LessonRepository lessonRepository;
 
@@ -38,11 +41,30 @@ public class LessonServiceImpl implements LessonService {
     private CloudinaryService cloudinaryService;
 
     @Override
-    public List<LessonResponse> listByCourse(Long courseId) {
+    public PageResponse<LessonResponse> listByCourse(Long courseId, int page, int size) {
         requireCourse(courseId);
-        return lessonRepository.findByCourseId(courseId).stream()
-                .map(LessonResponse::from)
-                .toList();
+        return listPaged(courseId, page, size, false);
+    }
+
+    @Override
+    public PageResponse<LessonResponse> listByCoursePublic(Long courseId, int page, int size) {
+        Course course = courseRepository.findById(courseId);
+        if (course == null || !Boolean.TRUE.equals(course.getActive())) {
+            throw new ResourceNotFoundException("Không tìm thấy khóa học");
+        }
+        return listPaged(courseId, page, size, true);
+    }
+
+    private PageResponse<LessonResponse> listPaged(Long courseId, int page, int size, boolean activeOnly) {
+        int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
+        int safePage = Math.max(page, 0);
+        Boolean activeFilter = activeOnly ? Boolean.TRUE : null;
+        long total = lessonRepository.countByCourseId(courseId, activeFilter);
+        List<LessonResponse> content =
+                lessonRepository.findByCourseId(courseId, safePage, safeSize, activeFilter).stream()
+                        .map(LessonResponse::from)
+                        .toList();
+        return new PageResponse<>(content, safePage, safeSize, total);
     }
 
     @Override

@@ -53,7 +53,7 @@ public class SpringSecurityConfigs {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests((requests) -> requests.requestMatchers(new AntPathRequestMatcher("/api/auth/**"))
+                .authorizeHttpRequests((requests) -> requests.requestMatchers(new AntPathRequestMatcher("/api/v1/auth/**"))
                         .permitAll()
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/courses/**"))
                         .permitAll()

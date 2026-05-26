@@ -21,4 +21,8 @@ public interface CourseRepository {
     long countSearch(CourseSearchCriteria criteria);
 
     List<Course> search(CourseSearchCriteria criteria);
+
+    List<Course> findActiveForCompare(Long categoryId, String keyword, int limit);
+
+    List<Course> findActiveByIds(List<Long> courseIds);
 }

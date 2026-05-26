@@ -136,5 +136,41 @@ public class CourseRepositoryImpl implements CourseRepository {
         return new QueryParts(hql.toString(), params);
     }
 
+    @Override
+    public List<Course> findActiveForCompare(Long categoryId, String keyword, int limit) {
+        StringBuilder hql =
+                new StringBuilder("SELECT c FROM Course c JOIN FETCH c.instructorId i JOIN FETCH c.categoryId cat "
+                        + "WHERE c.active = true AND c.categoryId.id = :categoryId");
+        Map<String, Object> params = new HashMap<>();
+        params.put("categoryId", categoryId);
+        if (keyword != null && !keyword.isBlank()) {
+            hql.append(" AND (LOWER(c.subject) LIKE :keyword OR LOWER(c.description) LIKE :keyword)");
+            params.put("keyword", "%" + keyword.trim().toLowerCase() + "%");
+        }
+        hql.append(" ORDER BY c.price ASC, c.duration ASC");
+        Session session = factory.getObject().getCurrentSession();
+        var query = session.createQuery(hql.toString(), Course.class);
+        params.forEach(query::setParameter);
+        query.setMaxResults(Math.max(limit, 2));
+        return query.getResultList();
+    }
+
+    @Override
+    public List<Course> findActiveByIds(List<Long> courseIds) {
+        if (courseIds == null || courseIds.isEmpty()) {
+            return List.of();
+        }
+        Session session = factory.getObject().getCurrentSession();
+        return session.createQuery(
+                        "SELECT c FROM Course c "
+                                + "JOIN FETCH c.instructorId "
+                                + "JOIN FETCH c.categoryId "
+                                + "WHERE c.id IN :ids AND c.active = true "
+                                + "ORDER BY c.subject ASC",
+                        Course.class)
+                .setParameterList("ids", courseIds)
+                .getResultList();
+    }
+
     private record QueryParts(String hql, Map<String, Object> params) {}
 }

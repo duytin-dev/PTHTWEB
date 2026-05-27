@@ -29,7 +29,13 @@ public class JwtFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String ctx = request.getContextPath();
-        return !uri.startsWith(ctx + "/api/") || uri.startsWith(ctx + "/api/auth/");
+        if (!uri.startsWith(ctx + "/api/")) {
+            return true;
+        }
+        if (uri.startsWith(ctx + "/api/auth/")) {
+            return true;
+        }
+        return uri.startsWith(ctx + "/api/v1/payments/momo/ipn");
     }
 
     @Override

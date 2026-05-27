@@ -24,7 +24,6 @@ import com.ntt.service.EnrollmentService;
 @Transactional
 public class EnrollmentServiceImpl implements EnrollmentService {
 
-    public static final String STATUS_ENROLLED = "ENROLLED";
     public static final String STATUS_CANCELLED = "CANCELLED";
 
     @Autowired
@@ -42,6 +41,31 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             throw new ResourceNotFoundException("Không tìm thấy khóa học hoặc khóa học không còn mở");
         }
 
+        if (course.getInstructorId() != null && course.getInstructorId().getId().equals(student.getId())) {
+            throw new ForbiddenException("Giảng viên không thể đăng ký khóa học của chính mình");
+        }
+
+        if (isPaidCourse(course)) {
+            throw new IllegalArgumentException(
+                    "Khóa học có phí. Gọi POST /api/v1/student/courses/" + courseId + "/checkout để thanh toán MoMo");
+        }
+
+        return completeEnrollment(student, course, courseId);
+    }
+
+    @Override
+    public StudentEnrolledCourseResponse enrollAfterPayment(User student, Long courseId) {
+        requireStudent(student);
+
+        Course course = courseRepository.findByIdWithDetails(courseId);
+        if (course == null || !Boolean.TRUE.equals(course.getActive())) {
+            throw new ResourceNotFoundException("Không tìm thấy khóa học hoặc khóa học không còn mở");
+        }
+
+        return completeEnrollment(student, course, courseId);
+    }
+
+    private StudentEnrolledCourseResponse completeEnrollment(User student, Course course, Long courseId) {
         if (course.getInstructorId() != null && course.getInstructorId().getId().equals(student.getId())) {
             throw new ForbiddenException("Giảng viên không thể đăng ký khóa học của chính mình");
         }
@@ -74,6 +98,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         return StudentEnrolledCourseResponse.from(manageCourseRepository
                 .findActiveEnrollment(student.getId(), courseId, STATUS_ENROLLED)
                 .orElse(enrollment));
+    }
+
+    private static boolean isPaidCourse(Course course) {
+        return course.getPrice() != null && course.getPrice().signum() > 0;
     }
 
     @Override

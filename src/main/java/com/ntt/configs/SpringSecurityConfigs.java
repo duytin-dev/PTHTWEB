@@ -53,6 +53,8 @@ public class SpringSecurityConfigs {
                         .permitAll()
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/categories/**"))
                         .permitAll()
+                        .requestMatchers(new AntPathRequestMatcher("/api/v1/payments/momo/ipn"))
+                        .permitAll()
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/admin/**"))
                         .hasRole("ADMIN")
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/instructor/**"))
@@ -75,7 +77,8 @@ public class SpringSecurityConfigs {
                         new AntPathRequestMatcher("/login")))
                 .csrf(c -> c.disable())
                 .authorizeHttpRequests((requests) -> requests.requestMatchers(
-                                new AntPathRequestMatcher("/"), new AntPathRequestMatcher("/admin"))
+                                new AntPathRequestMatcher("/"), 
+                                new AntPathRequestMatcher("/admin/**"))
                         .hasRole("ADMIN")
                         .anyRequest()
                         .permitAll())

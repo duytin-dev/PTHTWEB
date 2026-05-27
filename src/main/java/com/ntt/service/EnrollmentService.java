@@ -8,7 +8,11 @@ import com.ntt.pojo.User;
 
 public interface EnrollmentService {
 
+    String STATUS_ENROLLED = "ENROLLED";
+
     StudentEnrolledCourseResponse enroll(User student, Long courseId);
+
+    StudentEnrolledCourseResponse enrollAfterPayment(User student, Long courseId);
 
     void cancelEnrollment(User student, Long courseId);
 

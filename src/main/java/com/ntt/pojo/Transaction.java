@@ -4,8 +4,12 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Set;
+import java.util.UUID;
 
 import jakarta.persistence.*;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -51,8 +55,9 @@ public class Transaction extends BaseEntity implements Serializable {
 
     @Id
     @Basic(optional = false)
-    @Column(name = "id")
-    String id;
+    @JdbcTypeCode(SqlTypes.UUID)
+    @Column(name = "id", columnDefinition = "uuid")
+    UUID id;
 
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     @ManyToOne(optional = false)

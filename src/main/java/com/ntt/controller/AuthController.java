@@ -26,7 +26,7 @@ import com.ntt.service.UserService;
 import com.ntt.utils.JwtUtils;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     @Autowired

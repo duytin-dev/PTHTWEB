@@ -12,7 +12,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 @Entity
-@Table(name = "authentications")
+@Table(name = "authentication")
 @Getter
 @Setter
 @NoArgsConstructor

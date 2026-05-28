@@ -49,19 +49,18 @@ import lombok.experimental.FieldDefaults;
     @NamedQuery(name = "Transaction.findByActive", query = "SELECT t FROM Transaction t WHERE t.active = :active")
 })
 public class Transaction extends BaseEntity implements Serializable {
-
     @Serial
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Basic(optional = false)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @JdbcTypeCode(SqlTypes.UUID)
     @Column(name = "id", columnDefinition = "uuid")
-    UUID id;
+    private UUID id;
 
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     @ManyToOne(optional = false)
-    User userId;
+    private User userId;
 
     @Column(name = "order_code")
     String orderCode;

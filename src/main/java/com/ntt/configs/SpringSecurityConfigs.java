@@ -18,6 +18,11 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ntt.filters.InstructorVerifiedFilter;
 import com.ntt.filters.JwtFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -45,9 +50,10 @@ public class SpringSecurityConfigs {
     @Order(1)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
         http.securityMatcher(new AntPathRequestMatcher("/api/**"))
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests((requests) -> requests.requestMatchers(new AntPathRequestMatcher("/api/auth/**"))
+                .authorizeHttpRequests((requests) -> requests.requestMatchers(new AntPathRequestMatcher("/api/v1/auth/**"))
                         .permitAll()
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/courses/**"))
                         .permitAll()
@@ -61,6 +67,8 @@ public class SpringSecurityConfigs {
                         .hasAnyRole("INSTRUCTOR", "ADMIN")
                         .requestMatchers(new AntPathRequestMatcher("/api/v1/student/**"))
                         .hasAnyRole("STUDENT", "ADMIN")
+                        .requestMatchers(new AntPathRequestMatcher("/api/v1/chat/**"))
+                        .hasAnyRole("STUDENT", "INSTRUCTOR", "ADMIN")
                         .anyRequest()
                         .authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
@@ -89,5 +97,22 @@ public class SpringSecurityConfigs {
                         .permitAll())
                 .logout((logout) -> logout.logoutSuccessUrl("/admin/login").permitAll());
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+
+        CorsConfiguration config = new CorsConfiguration();
+
+        config.setAllowedOrigins(List.of("http://localhost:3000/"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setExposedHeaders(List.of("Authorization"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+
+        return source;
     }
 }

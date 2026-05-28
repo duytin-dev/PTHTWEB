@@ -14,7 +14,8 @@ public class DispatcherServletInit extends AbstractAnnotationConfigDispatcherSer
             HibernateConfigs.class,
             SpringSecurityConfigs.class,
             CloudinaryConfigs.class,
-            MomoConfigs.class
+            MomoConfigs.class,
+            FirebaseConfigs.class
         };
     }
 

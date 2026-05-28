@@ -9,7 +9,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 @Entity
-@Table(name = "emotions")
+@Table(name = "emotion")
 @Getter
 @Setter
 @NoArgsConstructor

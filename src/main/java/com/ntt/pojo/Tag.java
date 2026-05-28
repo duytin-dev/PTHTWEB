@@ -12,7 +12,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 @Entity
-@Table(name = "tags")
+@Table(name = "tag")
 @Getter
 @Setter
 @NoArgsConstructor

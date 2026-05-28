@@ -49,20 +49,5 @@ public class Comment extends BaseEntity implements Serializable {
     @Column(name = "content")
     String content;
 
-    /** Quan hệ lesson — getter/setter tường minh (field tên lessonId, kiểu Lesson). */
-    public Lesson getLessonId() {
-        return lessonId;
-    }
-
-    public void setLessonId(Lesson lessonId) {
-        this.lessonId = lessonId;
-    }
-
-    public User getUserId() {
-        return userId;
-    }
-
-    public void setUserId(User userId) {
-        this.userId = userId;
-    }
+   
 }
